@@ -20,48 +20,128 @@ st.set_page_config(
 
 
 # =========================================================
-# 🎨 FROSTED GLASS + RESPONSIVE CSS
+# 🎨 LIGHT THEME (Orange + Black + Grey + White)
 # =========================================================
 st.markdown("""
 <style>
 
-/* gradient background */
+/* =========================
+   GLOBAL BACKGROUND
+   ========================= */
 .stApp {
-    background: linear-gradient(135deg, #eef2f7, #dfe9f3);
+    background-color: #f6f7fb;
+    color: #111111;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
 }
 
 /* reduce padding */
 .block-container {
-    padding-top: 1rem;
+    padding-top: 1.2rem;
     padding-left: 1rem;
     padding-right: 1rem;
 }
 
-/* glass cards */
+/* =========================
+   HEADINGS
+   ========================= */
+h1, h2, h3 {
+    color: #111111;
+    font-weight: 700;
+}
+
+/* =========================
+   METRIC CARDS (clean white)
+   ========================= */
 .stMetric {
-    background: rgba(255,255,255,0.25) !important;
-    backdrop-filter: blur(14px);
-    border-radius: 18px;
-    border: 1px solid rgba(255,255,255,0.35);
-    padding: 16px;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+    background: #ffffff !important;
+    border-radius: 14px !important;
+    padding: 18px !important;
+    border: 1px solid #e5e7eb !important;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.06) !important;
 }
 
-/* bigger touch buttons */
+/* metric label */
+[data-testid="stMetricLabel"] {
+    color: #6b7280 !important;
+    font-size: 14px !important;
+}
+
+/* metric value */
+[data-testid="stMetricValue"] {
+    color: #111111 !important;
+    font-weight: 700 !important;
+}
+
+/* =========================
+   BUTTONS (ORANGE PRIMARY)
+   ========================= */
 .stButton>button {
-    width: 100%;
-    height: 46px;
-    border-radius: 12px;
-    font-size: 16px;
+    background-color: #ff7a00 !important;
+    color: white !important;
+    border-radius: 10px !important;
+    height: 44px;
+    font-weight: 600;
+    border: none !important;
 }
 
-/* mobile stacking */
+.stButton>button:hover {
+    background-color: #e96d00 !important;
+}
+
+/* =========================
+   SELECTS / INPUTS
+   ========================= */
+input, select {
+    border-radius: 10px !important;
+    border: 1px solid #e5e7eb !important;
+}
+
+/* =========================
+   DATAFRAME
+   ========================= */
+[data-testid="stDataFrame"] {
+    background: white;
+    border-radius: 12px;
+    border: 1px solid #e5e7eb;
+}
+
+/* =========================
+   SIDEBAR
+   ========================= */
+section[data-testid="stSidebar"] {
+    background-color: #ffffff;
+    border-right: 1px solid #e5e7eb;
+}
+
+/* =========================
+   TABS
+   ========================= */
+button[role="tab"] {
+    font-weight: 600;
+    color: #6b7280;
+}
+
+button[aria-selected="true"] {
+    color: #ff7a00 !important;
+    border-bottom: 3px solid #ff7a00 !important;
+}
+
+/* =========================
+   MOBILE RESPONSIVE
+   ========================= */
 @media (max-width: 768px) {
-    .stColumns { flex-direction: column !important; }
+    .stColumns {
+        flex-direction: column !important;
+    }
+
+    .stButton>button {
+        width: 100%;
+    }
 }
 
 </style>
 """, unsafe_allow_html=True)
+
 
 
 # =========================================================
