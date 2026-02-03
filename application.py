@@ -1,6 +1,7 @@
 # =========================================================
-# 🥗 Calorie Tracker (Responsive Only – No Styling)
+# 🥗 Calorie Tracker (FINAL – Responsive Only)
 # Streamlit + Supabase
+# No styling/theme – only compact mobile layout
 # =========================================================
 
 import streamlit as st
@@ -10,13 +11,50 @@ from supabase import create_client
 
 
 # =========================================================
-# PAGE CONFIG (sidebar collapsed = mobile friendly)
+# PAGE CONFIG
 # =========================================================
 st.set_page_config(
     page_title="Calorie Tracker",
     layout="wide",
-    initial_sidebar_state="collapsed"
+    initial_sidebar_state="collapsed"   # better for mobile
 )
+
+
+# =========================================================
+# 📱 SMALL FONT ONLY (no colors, no theme)
+# =========================================================
+st.markdown("""
+<style>
+
+/* smaller titles */
+h1 { font-size: 26px !important; }
+h2 { font-size: 20px !important; }
+
+/* smaller metric values */
+[data-testid="stMetricValue"] {
+    font-size: 24px !important;
+}
+
+/* smaller metric labels */
+[data-testid="stMetricLabel"] {
+    font-size: 13px !important;
+}
+
+/* mobile extra small */
+@media (max-width: 768px) {
+    h1 { font-size: 22px !important; }
+
+    [data-testid="stMetricValue"] {
+        font-size: 20px !important;
+    }
+
+    [data-testid="stMetricLabel"] {
+        font-size: 12px !important;
+    }
+}
+
+</style>
+""", unsafe_allow_html=True)
 
 
 # =========================================================
@@ -27,7 +65,7 @@ if "user" not in st.session_state:
 
 
 # =========================================================
-# SUPABASE
+# SUPABASE CONNECTION
 # =========================================================
 SUPABASE_URL = st.secrets["SUPABASE_URL"]
 SUPABASE_KEY = st.secrets["SUPABASE_KEY"]
@@ -156,21 +194,21 @@ if st.sidebar.button("Logout"):
 
 
 # =========================================================
-# DASHBOARD METRICS (2x2 → responsive)
+# DASHBOARD (2x2 grid – compact & responsive)
 # =========================================================
 st.title("Dashboard")
 
-row1 = st.columns(2)
-row2 = st.columns(2)
+col1, col2 = st.columns(2, gap="small")
+col3, col4 = st.columns(2, gap="small")
 
-row1[0].metric("Calories", 2000)
-row1[1].metric("Protein", 120)
-row2[0].metric("Carbs", 250)
-row2[1].metric("Fats", 70)
+col1.metric("Calories", 2000)
+col2.metric("Protein", 120)
+col3.metric("Carbs", 250)
+col4.metric("Fats", 70)
 
 
 # =========================================================
-# TABS (best for mobile)
+# TABS (best mobile UX)
 # =========================================================
 tab1, tab2, tab3 = st.tabs(["Add Meal", "Today", "Weekly"])
 
