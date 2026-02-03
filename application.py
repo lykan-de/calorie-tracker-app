@@ -264,9 +264,7 @@ if not df.empty:
     st.dataframe(df)
 
 
-# =========================================================
 # WEEKLY CHART
-# =========================================================
 st.subheader("📈 Weekly Nutrition Trends")
 
 start = str(date.today() - timedelta(days=6))
@@ -282,3 +280,4 @@ week = pd.DataFrame(
 if not week.empty:
     agg = week.groupby("meal_date")[["calories","protein","carbs","fats"]].sum()
     st.line_chart(agg)
+
