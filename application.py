@@ -18,56 +18,6 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
-# st.markdown("""
-# <style>
-
-# /* page background gradient */
-# .stApp {
-#     background: linear-gradient(135deg, #eef2f7, #dfe9f3);
-# }
-
-# /* padding */
-# .block-container {
-#     padding-top: 1.5rem;
-# }
-
-# /* ==============================
-#    🔥 FROSTED GLASS METRIC CARDS
-#    ============================== */
-# .stMetric {
-#     background: rgba(255, 255, 255, 0.25) !important;
-#     backdrop-filter: blur(14px) !important;
-#     -webkit-backdrop-filter: blur(14px) !important;
-
-#     border-radius: 18px !important;
-#     border: 1px solid rgba(255,255,255,0.35) !important;
-
-#     padding: 18px !important;
-#     box-shadow: 0 8px 32px rgba(0,0,0,0.08) !important;
-# }
-
-# /* smoother text */
-# h1, h2, h3 {
-#     font-weight: 700;
-#     letter-spacing: 0.3px;
-# }
-
-# /* dataframe glass look */
-# [data-testid="stDataFrame"] {
-#     background: rgba(255,255,255,0.25);
-#     backdrop-filter: blur(10px);
-#     border-radius: 14px;
-# }
-
-# /* buttons */
-# .stButton>button {
-#     border-radius: 12px;
-# }
-
-# </style>
-# """, unsafe_allow_html=True)
-
-
 
 # =========================================================
 # SESSION
