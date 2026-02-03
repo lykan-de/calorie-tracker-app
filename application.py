@@ -1,6 +1,6 @@
 # =========================================================
-# 🥗 Calorie Tracker PRO
-# Streamlit + Supabase + Charts + Onboarding + Safe DB
+# 🥗 Calorie Tracker PRO (Final Stable)
+# Streamlit + Supabase + Charts + Onboarding
 # =========================================================
 
 import streamlit as st
@@ -10,7 +10,7 @@ from supabase import create_client
 
 
 # =========================================================
-# PAGE SETTINGS (light modern UI)
+# PAGE CONFIG (clean light UI)
 # =========================================================
 st.set_page_config(
     page_title="Calorie Tracker",
@@ -28,14 +28,14 @@ h1,h2,h3 {font-weight:700;}
 
 
 # =========================================================
-# SESSION INIT
+# SESSION
 # =========================================================
 if "user" not in st.session_state:
     st.session_state.user = None
 
 
 # =========================================================
-# LOAD SECRETS (SAFE)
+# SUPABASE CONNECTION (SAFE SECRETS)
 # =========================================================
 SUPABASE_URL = st.secrets["SUPABASE_URL"]
 SUPABASE_KEY = st.secrets["SUPABASE_KEY"]
@@ -43,7 +43,7 @@ supabase = create_client(SUPABASE_URL, SUPABASE_KEY)
 
 
 # =========================================================
-# LOAD FOODS (cached)
+# LOAD FOODS
 # =========================================================
 @st.cache_data
 def load_food():
@@ -54,18 +54,16 @@ food_df = load_food()
 
 
 # =========================================================
-# UTIL FUNCTIONS
+# UTILS
 # =========================================================
-def safe_user_fetch(username):
+def get_user(username):
     res = supabase.table("users").select("*").eq("username", username).execute()
-    if len(res.data) == 0:
-        return None
-    return res.data[0]
+    return res.data[0] if res.data else None
 
 
 def bmi_calc(weight, height):
-    h = height/100
-    bmi = weight/(h*h)
+    h = height / 100
+    bmi = weight / (h*h)
 
     if bmi < 18.5: return bmi, "Underweight", "orange"
     if bmi < 25: return bmi, "Normal", "green"
@@ -104,19 +102,17 @@ def login_page():
     # LOGIN
     with tab1:
         with st.form("login"):
-
             u = st.text_input("Username")
             p = st.text_input("Password", type="password")
 
             if st.form_submit_button("Login"):
-
                 res = supabase.table("users")\
                     .select("*")\
                     .eq("username", u)\
                     .eq("password", p)\
                     .execute()
 
-                if len(res.data):
+                if res.data:
                     st.session_state.user = u
                     st.rerun()
                 else:
@@ -125,18 +121,16 @@ def login_page():
     # REGISTER
     with tab2:
         with st.form("register"):
-
             u = st.text_input("New Username")
             p = st.text_input("Password", type="password")
 
             if st.form_submit_button("Create"):
-
                 supabase.table("users").insert({
                     "username": u,
                     "password": p
                 }).execute()
 
-                st.success("Account created! Login now.")
+                st.success("Account created!")
 
 
 # =========================================================
@@ -146,14 +140,13 @@ if st.session_state.user is None:
     login_page()
     st.stop()
 
-
 username = st.session_state.user
 
 
 # =========================================================
-# FETCH PROFILE SAFELY
+# FETCH PROFILE
 # =========================================================
-profile = safe_user_fetch(username)
+profile = get_user(username)
 
 if profile is None:
     st.error("User not found. Please register again.")
@@ -178,27 +171,26 @@ if not profile.get("height"):
         if st.form_submit_button("Save Profile"):
 
             supabase.table("users").update({
-                "age":age,
-                "height":height,
-                "weight":weight,
-                "activity":activity,
-                "goal":goal
+                "age": int(age),
+                "height": int(height),
+                "weight": int(weight),
+                "activity": activity,
+                "goal": goal
             }).eq("username", username).execute()
 
-            st.success("Profile saved!")
             st.rerun()
 
     st.stop()
 
 
 # =========================================================
-# SIDEBAR PROFILE + BMI
+# SIDEBAR
 # =========================================================
 st.sidebar.success(f"👤 {username}")
 
-age = profile["age"]
-height = profile["height"]
-weight = profile["weight"]
+age = int(profile["age"])
+height = int(profile["height"])
+weight = int(profile["weight"])
 activity = profile["activity"]
 goal = profile["goal"]
 
@@ -214,7 +206,7 @@ if st.sidebar.button("Logout"):
 
 
 # =========================================================
-# TARGET METRICS
+# TARGETS
 # =========================================================
 target_cal, target_pro, target_carb, target_fat = calorie_targets(
     age, weight, height, activity, goal
@@ -230,7 +222,7 @@ c4.metric("Fats", target_fat)
 
 
 # =========================================================
-# ADD MEAL WITH TYPES
+# ADD MEAL
 # =========================================================
 st.subheader("➕ Add Meal")
 
@@ -252,7 +244,7 @@ if st.button("Add Meal"):
         "meal_date":str(date.today()),
         "meal_type":meal_type,
         "dish":dish,
-        "qty":qty,
+        "qty":int(qty),
         "calories":row["calories"]*qty,
         "protein":row["protein"]*qty,
         "carbs":row["carbs"]*qty,
@@ -263,7 +255,7 @@ if st.button("Add Meal"):
 
 
 # =========================================================
-# TODAY SUMMARY
+# TODAY
 # =========================================================
 today = str(date.today())
 
@@ -276,19 +268,14 @@ df = pd.DataFrame(
 )
 
 if not df.empty:
-
     st.subheader("📋 Today's Meals")
     st.dataframe(df)
-
-    totals = df[["calories","protein","carbs","fats"]].sum()
-
-    st.metric("Calories Consumed", int(totals["calories"]))
 
 
 # =========================================================
 # WEEKLY CHART
 # =========================================================
-st.subheader("📈 Weekly Trends")
+st.subheader("📈 Weekly Nutrition Trends")
 
 start = str(date.today() - timedelta(days=6))
 
@@ -301,6 +288,5 @@ week = pd.DataFrame(
 )
 
 if not week.empty:
-
     agg = week.groupby("meal_date")[["calories","protein","carbs","fats"]].sum()
     st.line_chart(agg)
