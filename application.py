@@ -1,6 +1,6 @@
 # =========================================================
-# 🥗 Calorie Tracker PRO FINAL
-# Responsive + Frosted Glass + Weekly Reports
+# 🥗 Calorie Tracker (Responsive Only – No Styling)
+# Streamlit + Supabase
 # =========================================================
 
 import streamlit as st
@@ -10,138 +10,13 @@ from supabase import create_client
 
 
 # =========================================================
-# PAGE CONFIG
+# PAGE CONFIG (sidebar collapsed = mobile friendly)
 # =========================================================
 st.set_page_config(
     page_title="Calorie Tracker",
     layout="wide",
-    initial_sidebar_state="collapsed"   # better for phones
+    initial_sidebar_state="collapsed"
 )
-
-
-# =========================================================
-# 🎨 LIGHT THEME (Orange + Black + Grey + White)
-# =========================================================
-st.markdown("""
-<style>
-
-/* =========================
-   GLOBAL BACKGROUND
-   ========================= */
-.stApp {
-    background-color: #f6f7fb;
-    color: #111111;
-    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-}
-
-/* reduce padding */
-.block-container {
-    padding-top: 1.2rem;
-    padding-left: 1rem;
-    padding-right: 1rem;
-}
-
-/* =========================
-   HEADINGS
-   ========================= */
-h1, h2, h3 {
-    color: #111111;
-    font-weight: 700;
-}
-
-/* =========================
-   METRIC CARDS (clean white)
-   ========================= */
-.stMetric {
-    background: #ffffff !important;
-    border-radius: 14px !important;
-    padding: 18px !important;
-    border: 1px solid #e5e7eb !important;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.06) !important;
-}
-
-/* metric label */
-[data-testid="stMetricLabel"] {
-    color: #6b7280 !important;
-    font-size: 14px !important;
-}
-
-/* metric value */
-[data-testid="stMetricValue"] {
-    color: #111111 !important;
-    font-weight: 700 !important;
-}
-
-/* =========================
-   BUTTONS (ORANGE PRIMARY)
-   ========================= */
-.stButton>button {
-    background-color: #ff7a00 !important;
-    color: white !important;
-    border-radius: 10px !important;
-    height: 44px;
-    font-weight: 600;
-    border: none !important;
-}
-
-.stButton>button:hover {
-    background-color: #e96d00 !important;
-}
-
-/* =========================
-   SELECTS / INPUTS
-   ========================= */
-input, select {
-    border-radius: 10px !important;
-    border: 1px solid #e5e7eb !important;
-}
-
-/* =========================
-   DATAFRAME
-   ========================= */
-[data-testid="stDataFrame"] {
-    background: white;
-    border-radius: 12px;
-    border: 1px solid #e5e7eb;
-}
-
-/* =========================
-   SIDEBAR
-   ========================= */
-section[data-testid="stSidebar"] {
-    background-color: #ffffff;
-    border-right: 1px solid #e5e7eb;
-}
-
-/* =========================
-   TABS
-   ========================= */
-button[role="tab"] {
-    font-weight: 600;
-    color: #6b7280;
-}
-
-button[aria-selected="true"] {
-    color: #ff7a00 !important;
-    border-bottom: 3px solid #ff7a00 !important;
-}
-
-/* =========================
-   MOBILE RESPONSIVE
-   ========================= */
-@media (max-width: 768px) {
-    .stColumns {
-        flex-direction: column !important;
-    }
-
-    .stButton>button {
-        width: 100%;
-    }
-}
-
-</style>
-""", unsafe_allow_html=True)
-
 
 
 # =========================================================
@@ -179,11 +54,7 @@ def get_user(username):
 
 
 def bmi_calc(w, h):
-    bmi = w / ((h/100)**2)
-    if bmi < 18.5: return bmi, "Underweight", "orange"
-    if bmi < 25: return bmi, "Normal", "green"
-    if bmi < 30: return bmi, "Overweight", "orange"
-    return bmi, "Obese", "red"
+    return w / ((h/100)**2)
 
 
 # =========================================================
@@ -191,10 +62,11 @@ def bmi_calc(w, h):
 # =========================================================
 def login_page():
 
-    st.title("🥗 Calorie Tracker")
+    st.title("Calorie Tracker")
 
-    tab1, tab2 = st.tabs(["🔐 Login", "🆕 Register"])
+    tab1, tab2 = st.tabs(["Login", "Register"])
 
+    # LOGIN
     with tab1:
         with st.form("login"):
             u = st.text_input("Username")
@@ -213,6 +85,7 @@ def login_page():
                 else:
                     st.error("Invalid credentials")
 
+    # REGISTER
     with tab2:
         with st.form("register"):
             u = st.text_input("New Username")
@@ -223,11 +96,12 @@ def login_page():
                     "username": u,
                     "password": p
                 }).execute()
+
                 st.success("Account created!")
 
 
 # =========================================================
-# AUTH
+# AUTH CHECK
 # =========================================================
 if st.session_state.user is None:
     login_page()
@@ -246,7 +120,7 @@ if profile is None:
 # =========================================================
 if not profile.get("height"):
 
-    st.title("👋 First Time Setup")
+    st.title("First Time Setup")
 
     with st.form("setup"):
         age = st.number_input("Age", 10, 80)
@@ -269,38 +143,36 @@ if not profile.get("height"):
 
 
 # =========================================================
-# SIDEBAR PROFILE
+# SIDEBAR
 # =========================================================
-st.sidebar.success(f"👤 {username}")
+st.sidebar.write(f"User: {username}")
 
-bmi, status, color = bmi_calc(profile["weight"], profile["height"])
-st.sidebar.metric("BMI", round(bmi,1))
-st.sidebar.markdown(f"<h4 style='color:{color}'>{status}</h4>", unsafe_allow_html=True)
-st.sidebar.progress(min(bmi/40,1))
+bmi = bmi_calc(profile["weight"], profile["height"])
+st.sidebar.metric("BMI", round(bmi, 1))
 
 if st.sidebar.button("Logout"):
-    st.session_state.user=None
+    st.session_state.user = None
     st.rerun()
 
 
 # =========================================================
-# DASHBOARD METRICS (2x2 grid → mobile friendly)
+# DASHBOARD METRICS (2x2 → responsive)
 # =========================================================
-st.title("🥗 Dashboard")
+st.title("Dashboard")
 
 row1 = st.columns(2)
 row2 = st.columns(2)
 
-row1[0].metric("🔥 Calories", 2000)
-row1[1].metric("💪 Protein", 120)
-row2[0].metric("🍞 Carbs", 250)
-row2[1].metric("🥑 Fats", 70)
+row1[0].metric("Calories", 2000)
+row1[1].metric("Protein", 120)
+row2[0].metric("Carbs", 250)
+row2[1].metric("Fats", 70)
 
 
 # =========================================================
-# TABS (better mobile UX)
+# TABS (best for mobile)
 # =========================================================
-tab1, tab2, tab3 = st.tabs(["➕ Add Meal", "📋 Today", "📊 Weekly"])
+tab1, tab2, tab3 = st.tabs(["Add Meal", "Today", "Weekly"])
 
 
 # =========================================================
@@ -310,8 +182,8 @@ with tab1:
 
     meal_type = st.selectbox(
         "Meal Type",
-        ["🍳 Breakfast","🍌 Morning Snack","🍛 Lunch",
-         "☕ Evening Snack","🍽 Dinner","🌙 Post Dinner"]
+        ["Breakfast","Morning Snack","Lunch",
+         "Evening Snack","Dinner","Post Dinner"]
     )
 
     dish = st.selectbox("Dish", food_df["dish"])
@@ -353,7 +225,7 @@ with tab2:
 
 
 # =========================================================
-# WEEKLY REPORT (W1, W2, W3)
+# WEEKLY REPORT
 # =========================================================
 with tab3:
 
